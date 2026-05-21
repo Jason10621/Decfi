@@ -1,0 +1,518 @@
+```html
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>활동 보고서 | 유전 알고리즘 기반 미생물 환경정화 시뮬레이터</title>
+  <style>
+    :root{
+      --text:#111;
+      --muted:#555;
+      --line:#e6e6e6;
+      --bg:#fff;
+      --accent:#FFD400; /* HAFS 노랑 */
+      --chip:#f6f6f6;
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR",
+                   "Apple SD Gothic Neo", "Malgun Gothic", "Helvetica Neue", Arial, sans-serif;
+      line-height:1.55;
+    }
+    .page{
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 18px 48px;
+    }
+    header{
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .top-row{
+      display:flex;
+      gap:12px;
+      align-items:baseline;
+      flex-wrap:wrap;
+      justify-content:space-between;
+    }
+    .hafs{
+      color: var(--accent);
+      font-size: 16px;   /* 요청: 16 정도 */
+      font-weight: 800;
+      letter-spacing: .4px;
+    }
+    h1{
+      margin: 6px 0 2px;
+      font-size: 22px;
+    }
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      font-size: 13px;
+    }
+    .meta{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px 16px;
+      font-size: 13px;
+    }
+    .meta .item{
+      background: var(--chip);
+      border: 1px solid var(--line);
+      padding:10px 12px;
+      border-radius:10px;
+    }
+    .meta .label{
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:4px;
+    }
+    .meta .value{
+      font-weight:600;
+    }
+
+    main section{
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+    }
+    h2{
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    p{ margin: 8px 0; }
+    ul{ margin: 8px 0 0 18px; }
+    li{ margin: 6px 0; }
+    .muted{ color: var(--muted); }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .box{
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .checklist{
+      list-style:none;
+      padding-left:0;
+      margin-left:0;
+    }
+    .checklist li{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      margin: 8px 0;
+    }
+    .cb{
+      width:16px;
+      height:16px;
+      border: 2px solid #bbb;
+      border-radius:4px;
+      margin-top: 2px;
+      flex: 0 0 16px;
+    }
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      margin-top:10px;
+      font-size: 13px;
+    }
+    .table th, .table td{
+      border: 1px solid var(--line);
+      padding: 10px 10px;
+      vertical-align: top;
+    }
+    .table th{
+      background: #fafafa;
+      text-align:left;
+    }
+    .tag{
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      background:#f2f2f2;
+      border:1px solid var(--line);
+      font-size:12px;
+      margin-right:6px;
+      white-space:nowrap;
+    }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      background: #0b1020;
+      color: #e9eefc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      overflow:auto;
+      margin-top:10px;
+    }
+    .code .dim{ color:#a7b0c5; }
+
+    footer{
+      margin-top: 18px;
+      color:var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    @media print{
+      .page{ margin: 0; max-width: none; }
+      main section{ break-inside: avoid; }
+      .code{ background:#fff; color:#111; border:1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="top-row">
+        <div>
+          <div class="hafs">HAFS</div>
+          <h1>활동 보고서: 유전 알고리즘 기반 미생물 환경정화 시뮬레이터</h1>
+          <p class="subtitle">주안점: 생명 설명보다 <strong>코딩/프로그래밍 구현</strong> 중심으로 시뮬레이션 + GA 최적화 시스템 설계</p>
+        </div>
+        <div class="muted" style="font-size:13px; text-align:right;">
+          <div><span class="tag">Python</span><span class="tag">pygame</span><span class="tag">Genetic Algorithm</span></div>
+          <div style="margin-top:6px;">문서 버전: v1.0</div>
+        </div>
+      </div>
+
+      <div class="meta" aria-label="기본 정보">
+        <div class="item">
+          <div class="label">팀원</div>
+          <div class="value">이정욱 · 김진우 · 장현준</div>
+        </div>
+        <div class="item">
+          <div class="label">활동 기간</div>
+          <div class="value">YYYY-MM-DD ~ YYYY-MM-DD <span class="muted">(작성 시 기입)</span></div>
+        </div>
+        <div class="item">
+          <div class="label">활동 장소/환경</div>
+          <div class="value">교내/개인 PC, Python 개발환경(가상환경/IDE) <span class="muted">(예: VS Code)</span></div>
+        </div>
+        <div class="item">
+          <div class="label">산출물 형태</div>
+          <div class="value">실행 가능한 시뮬레이터 코드 + 로그(CSV) + 설정(JSON) + 보고서</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. 주제 및 필요성 -->
+      <section>
+        <h2>1) 주제 및 필요성</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">주제(선정한 주제)</h3>
+            <p style="margin:0;">
+              <strong>유전 알고리즘 기반 미생물 환경정화 시뮬레이터</strong>를 구현하고,
+              특정 오염 환경에서 <strong>정화 성능이 가장 좋은 군집 구성</strong>을 GA로 탐색한다.
+            </p>
+          </div>
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">필요성(프로그래밍 관점)</h3>
+            <ul>
+              <li>경우의 수가 매우 큰 “군집 조합 최적화” 문제는 완전탐색이 비현실적이므로 <strong>GA 같은 휴리스틱 최적화</strong>가 적합하다.</li>
+              <li>현실 실험은 비용/시간 제약이 크기 때문에, 먼저 <strong>시뮬레이션으로 가설을 빠르게 검증</strong>하고 결과를 비교할 수 있다.</li>
+              <li>게임 루프(pygame) + 에이전트 시뮬레이션 + 최적화(GA)를 결합해 <strong>복합 시스템을 설계/구현</strong>하는 경험을 얻는다.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 목표 -->
+      <section>
+        <h2>2) 활동 목표(구체 구현 목표)</h2>
+        <ul>
+          <li><strong>GA를 직접 구현</strong>하여 (선택/교차/돌연변이/엘리티즘) 파이프라인을 구축한다.</li>
+          <li>2D 격자 환경에서 오염도 변화를 계산하고, 미생물 에이전트가 이동/정화/증식을 수행하는 <strong>시뮬레이션 엔진</strong>을 만든다.</li>
+          <li>pygame로 <strong>실시간 시각화</strong>(오염 히트맵 + 개체 렌더링)와 <strong>실험 제어 UI</strong>(일시정지/속도/세대 진행/리셋)를 구현한다.</li>
+          <li>실험 재현성을 위해 <strong>시드 고정</strong>, <strong>설정 JSON</strong>, <strong>로그 CSV</strong> 저장을 구현한다.</li>
+        </ul>
+      </section>
+
+      <!-- 3. 시스템 설계 -->
+      <section>
+        <h2>3) 시스템 설계(코딩 구조/모듈)</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">핵심 모듈</h3>
+            <ul>
+              <li><strong>Environment</strong>: 오염도 격자, 확산/감쇠, 총 오염량 계산</li>
+              <li><strong>Microbe(Agent)</strong>: 위치/에너지/유전자 보유, 이동/정화/증식 규칙</li>
+              <li><strong>Population(Community)</strong>: 군집 생성/통계/세대 전환</li>
+              <li><strong>GA Engine</strong>: 선택/교차/돌연변이/엘리티즘, fitness 평가</li>
+              <li><strong>Renderer(UI)</strong>: pygame 렌더링, HUD, 키 입력 처리</li>
+              <li><strong>Logger</strong>: CSV/JSON 저장, 실험 파라미터 기록</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">파일/폴더 구조(예시)</h3>
+            <div class="code" role="textbox" aria-label="프로젝트 구조 예시">
+              <div><span class="dim">project/</span></div>
+              <div> ├─ src/</div>
+              <div> │   ├─ main.py</div>
+              <div> │   ├─ env.py</div>
+              <div> │   ├─ microbe.py</div>
+              <div> │   ├─ ga.py</div>
+              <div> │   ├─ renderer.py</div>
+              <div> │   └─ logger.py</div>
+              <div> ├─ configs/ <span class="dim">(default.json 등)</span></div>
+              <div> ├─ logs/ <span class="dim">(run_*.csv, best_*.json)</span></div>
+              <div> └─ requirements.txt</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. GA 적용 방식 -->
+      <section>
+        <h2>4) 유전 알고리즘 적용 방식(명세)</h2>
+        <p>
+          본 프로젝트는 “군집”의 성능을 최적화하는 것이 목적이므로,
+          <strong>군집 설계도(community blueprint)를 염색체로 두는 방식</strong>을 우선 적용한다.
+          (염색체 1개 = “K개 타입의 미생물 프로필 + 초기 비율/개체수”)
+        </p>
+
+        <div class="box">
+          <h3 style="margin:0 0 6px; font-size:14px;">Genome(유전자) 예시(초기 버전: 6~10개)</h3>
+          <ul>
+            <li><code>move_bias</code>: 오염이 높은 방향으로 이동하려는 성향(0~1)</li>
+            <li><code>cleanup_rate</code>: 1틱에서 제거 가능한 오염량(0~k)</li>
+            <li><code>tolerance</code>: 고오염 셀에서 생존 가능한 임계값</li>
+            <li><code>repro_threshold</code>: 증식에 필요한 에너지 임계값</li>
+            <li><code>metabolic_cost</code>: 기본 에너지 소모량</li>
+            <li>(선택) <code>coop_factor</code>: 주변 개체에 따른 효율 변화</li>
+          </ul>
+        </div>
+
+        <div class="box" style="margin-top:12px;">
+          <h3 style="margin:0 0 6px; font-size:14px;">Fitness(정량식 예시)</h3>
+          <ul>
+            <li><code>P0</code>: 초기 총 오염량, <code>P1</code>: 종료 시 총 오염량</li>
+            <li><code>C = (P0 - P1) / P0</code> (정화율)</li>
+            <li><code>S = alive_end / alive_start</code> (생존율)</li>
+            <li><code>B</code>: 개체수 상한 초과 패널티(폭증 방지)</li>
+          </ul>
+          <div class="code" aria-label="fitness 공식 예시">
+            fitness = 0.70*C + 0.25*S - 0.20*B
+          </div>
+          <p class="muted" style="margin-bottom:0;">
+            가중치(0.70/0.25/0.20)는 실험 로그를 보고 튜닝한다.
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. 지금까지 한 것 -->
+      <section>
+        <h2>5) 지금까지 한 것(진행 내용 기록용 체크리스트)</h2>
+        <p class="muted">※ 완료 항목은 문서 제출 전 ‘■’로 바꾸거나, 체크 표시를 추가하여 정리한다.</p>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">개발 환경/프로젝트 골격</h3>
+            <ul class="checklist">
+              <li><span class="cb" aria-hidden="true"></span><span>Git 저장소 및 폴더 구조(<code>src/ configs/ logs/</code>) 구성</span></li>
+              <li><span class="cb" aria-hidden="true"></span><span>가상환경 및 <code>requirements.txt</code>로 의존성 고정</span></li>
+              <li><span class="cb" aria-hidden="true"></span><span>pygame 기본 루프(창/FPS/이벤트 처리) 구현</span></li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">시뮬레이션 프로토타입</h3>
+            <ul class="checklist">
+              <li><span class="cb" aria-hidden="true"></span><span>2D 격자 오염도 맵 초기화(랜덤/중앙 스팟 등)</span></li>
+              <li><span class="cb" aria-hidden="true"></span><span>미생물 클래스 초안(<code>position/energy/genome</code>) 구현</span></li>
+              <li><span class="cb" aria-hidden="true"></span><span>1틱 업데이트 스텁(이동→정화→에너지→사망/증식) 구현</span></li>
+              <li><span class="cb" aria-hidden="true"></span><span>시각화(오염 히트맵 + 미생물 점 렌더링) 1차 구현</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:12px;">
+          <h3 style="margin:0 0 6px; font-size:14px;">GA 설계/문서화</h3>
+          <ul class="checklist">
+            <li><span class="cb" aria-hidden="true"></span><span>염색체(군집 설계도) 구조 초안 작성</span></li>
+            <li><span class="cb" aria-hidden="true"></span><span>fitness 함수 후보 2~3개 정의 및 비교 기준 작성</span></li>
+            <li><span class="cb" aria-hidden="true"></span><span>선택/교차/돌연변이/엘리티즘 구현 계획 수립</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 6. 앞으로 할 것 -->
+      <section>
+        <h2>6) 앞으로 할 것(구체 작업 계획)</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">(A) GA 구현 및 연결</h3>
+            <ul>
+              <li>토너먼트 선택(<code>k=3</code>) 구현</li>
+              <li>Uniform/Blend 교차 구현(실수 유전자 대응)</li>
+              <li>돌연변이: 가우시안 노이즈 + 범위 클리핑(<code>clip</code>)</li>
+              <li>엘리티즘: 상위 n개 염색체 유지</li>
+              <li>동일 염색체 2~3회 반복 평가 후 평균 fitness(노이즈 완화)</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">(B) 시뮬레이션 정교화</h3>
+            <ul>
+              <li>오염 확산 모델(인접 평균/커널 컨볼루션) 구현</li>
+              <li>미생물 이동 규칙: 오염 gradient 기반 확률 선택 + 랜덤 탐색 섞기</li>
+              <li>정화/에너지 획득/비용을 명확한 수치로 모델링</li>
+              <li>개체수 폭증 방지 장치: 상한(cap), 증식 조건 조정, 패널티 항 적용</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">(C) pygame UI/성능</h3>
+            <ul>
+              <li>HUD: 세대/틱/FPS, best/mean fitness, 총 오염량 등 표시</li>
+              <li>키 바인딩: 일시정지/리셋/다음 세대/속도 조절</li>
+              <li>렌더링 최적화: 격자 크기 조정, 스케일링 렌더, 변경 영역 업데이트(선택)</li>
+              <li>연산 최적화: numpy 적용(격자 합/확산/클리핑)</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <h3 style="margin:0 0 6px; font-size:14px;">(D) 로그/재현성/실험</h3>
+            <ul>
+              <li>설정 파일(<code>configs/default.json</code>)로 파라미터 관리</li>
+              <li>실험 로그 CSV 저장: generation별 best/mean, 오염량(P), 생존수 등</li>
+              <li>best 염색체 JSON 저장(재실행 시 동일 군집 재생성)</li>
+              <li>시나리오 3종(단일/다중 오염원, 확산 강도 비교) 실험 수행</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 역할 분담 -->
+      <section>
+        <h2>7) 역할 분담(팀 운영 계획)</h2>
+        <table class="table" aria-label="역할 분담 표">
+          <thead>
+            <tr>
+              <th style="width:18%;">이름</th>
+              <th>담당</th>
+              <th style="width:32%;">구체 작업(코딩 산출물)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>이정욱</strong></td>
+              <td>GA 엔진</td>
+              <td>
+                선택/교차/돌연변이/엘리티즘 구현, fitness 함수 튜닝, best 개체 저장(JSON)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>김진우</strong></td>
+              <td>시뮬레이션 코어</td>
+              <td>
+                환경 격자(확산/감쇠), 미생물 업데이트(이동/정화/증식), numpy 최적화
+              </td>
+            </tr>
+            <tr>
+              <td><strong>장현준</strong></td>
+              <td>pygame UI/시각화/로그</td>
+              <td>
+                렌더링(히트맵+개체), HUD/키입력, CSV 로그 저장 및 실험 실행 편의 기능
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 8. 일정 -->
+      <section>
+        <h2>8) 일정(마일스톤)</h2>
+        <table class="table" aria-label="개발 일정 표">
+          <thead>
+            <tr>
+              <th style="width:16%;">주차</th>
+              <th style="width:28%;">목표</th>
+              <th>산출물(완료 기준)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1주차</td>
+              <td>시뮬레이션 골격 완성</td>
+              <td>pygame 루프 + 오염 격자 + 미생물 클래스 + 1틱 업데이트 + 기본 렌더링</td>
+            </tr>
+            <tr>
+              <td>2주차</td>
+              <td>GA 1차 연결</td>
+              <td>염색체/fitness/선택/교차/돌연변이/세대 루프 구현 및 best 개선 확인</td>
+            </tr>
+            <tr>
+              <td>3주차</td>
+              <td>UI/로그/성능 개선</td>
+              <td>HUD/속도 제어/CSV·JSON 저장, numpy 적용으로 FPS/틱 처리 안정화</td>
+            </tr>
+            <tr>
+              <td>4주차</td>
+              <td>실험/분석/정리</td>
+              <td>시나리오 3종 실험, 그래프/표 정리, 결과/한계/개선 방향 보고서 반영</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 9. 리스크 -->
+      <section>
+        <h2>9) 예상 문제 및 대응(리스크 관리)</h2>
+        <ul>
+          <li><strong>연산량 과다(느려짐)</strong> → 격자 크기/틱 수 조절 + numpy 처리 + 렌더링 최적화(스케일링)</li>
+          <li><strong>fitness 변동이 커서 GA가 불안정</strong> → 동일 염색체 반복평가 평균 + 난수 시드 고정 옵션</li>
+          <li><strong>개체 폭증/멸종</strong> → 증식 조건/기본 비용/상한(cap) + 패널티(B)로 제어</li>
+          <li><strong>수렴이 너무 빨라 다양성 소실</strong> → 돌연변이 강도(sigma) 조절, 토너먼트 k 조정, 다양성 항 추가</li>
+        </ul>
+      </section>
+
+      <!-- 10. 기대 효과 -->
+      <section>
+        <h2>10) 기대 효과(프로그래밍 역량 중심)</h2>
+        <ul>
+          <li>GA를 직접 구현해 최적화 알고리즘의 구조(표현/평가/선택압/수렴)를 실전에서 이해한다.</li>
+          <li>에이전트 기반 시뮬레이션(ABM)과 게임 루프(pygame)를 결합해 복합 시스템을 설계/디버깅하는 능력을 기른다.</li>
+          <li>실험 자동화(설정 파일/로그/재현성)로 “코드 기반 연구” 형태의 프로젝트 수행 경험을 쌓는다.</li>
+        </ul>
+      </section>
+
+      <!-- 11. 최종 산출물 -->
+      <section>
+        <h2>11) 최종 산출물(제출 체크)</h2>
+        <ul class="checklist">
+          <li><span class="cb" aria-hidden="true"></span><span><strong>실행 코드</strong>: <code>src/main.py</code> 실행 시 시뮬레이터 구동</span></li>
+          <li><span class="cb" aria-hidden="true"></span><span><strong>설정 파일</strong>: <code>configs/default.json</code>(격자/틱/GA 파라미터)</span></li>
+          <li><span class="cb" aria-hidden="true"></span><span><strong>로그</strong>: <code>logs/run_*.csv</code>, <code>logs/best_*.json</code></span></li>
+          <li><span class="cb" aria-hidden="true"></span><span><strong>보고서</strong>: 실험 시나리오/결과 그래프/해석/한계 및 개선안</span></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <div><strong>작성자(팀):</strong> 이정욱 · 김진우 · 장현준</div>
+      <div class="muted">※ 본 문서는 활동 보고서 템플릿 형태로 작성되었으며, 체크리스트/기간/실험 결과는 실제 진행 상황에 맞게 갱신하여 제출한다.</div>
+    </footer>
+  </div>
+</body>
+</html>
+```
